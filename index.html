@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#14532d" />
+  <title>El Pueblo de los Ramos López · Navidad 2026</title>
+  <style>
+    :root {
+      --bg:#0b1714; --panel:#fdf7e7; --ink:#15191c; --accent:#d4a238;
+      --pine:#14532d; --pine-2:#1e6f43; --crimson:#991b1b; --rose:#be123c;
+      --light:brightness(1); --box-alpha:.97; --frame-color:#d4a238;
+      --read-scale:1;
+    }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html, body { margin:0; padding:0; background:var(--bg); color:var(--ink); min-height:100dvh; overflow-x:hidden; }
+    body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-weight:700; letter-spacing:-0.01em; display:flex; flex-direction:column; }
+    .top { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:9px 10px; padding-top:max(9px, env(safe-area-inset-top)); background:linear-gradient(180deg,var(--pine) 0%,#0f3d21 100%); color:#fef9ec; border-bottom:3px solid var(--accent); }
+    .brand { font-weight:900; font-size:15px; margin-right:auto; display:flex; align-items:center; gap:7px; }
+    .badge-xmas { background:var(--crimson); color:#fef3c7; padding:3px 9px; border-radius:999px; font-size:11px; border:2px solid var(--accent); font-weight:900; }
+    button, select, label.btn, input[type=range] { font:inherit; font-size:calc(12px * var(--read-scale)); font-weight:800; padding:6px 10px; border:2.5px solid var(--ink); border-radius:10px; background:var(--panel); color:var(--ink); cursor:pointer; box-shadow:0 2px 0 var(--ink); touch-action:manipulation; }
+    input[type=text], input[type=password], select { font-size:16px; }
+    @media (min-width:640px) { input[type=text], input[type=password], select { font-size:calc(12.5px * var(--read-scale)); } }
+    button.act { background:var(--crimson); color:#fff; }
+    button.pine { background:var(--pine-2); color:#fff; border-color:#fef3c7; }
+    button.rose { background:var(--rose); color:#fff; }
+    label.btn { background:var(--accent); color:#15191c; }
+    input[type=file] { display:none; }
+    body:not(.host-unlocked) .host-only { display:none !important; }
+    .guide-strip { background:#fef3c7; color:#15191c; border-bottom:2px solid var(--accent); padding:6px 12px; font-size:calc(12.5px * var(--read-scale)); font-weight:800; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .splash { position:fixed; inset:0; z-index:60; background:radial-gradient(circle at top,#1b4332,#07110d); display:flex; align-items:center; justify-content:center; padding:16px; }
+    .splash.hidden { display:none; }
+    .splash-card { max-width:460px; width:100%; background:var(--panel); border:4px solid var(--accent); border-radius:20px; padding:24px; text-align:center; display:grid; gap:13px; box-shadow:0 12px 0 rgba(0,0,0,.6); }
+    .stage { position:relative; flex:1; min-height:60dvh; overflow:hidden; background:#15201c; display:flex; flex-direction:column; justify-content:space-between; border:4px solid var(--frame-color); }
+    .stage img.room { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:var(--light); transition:filter .35s ease; }
+    .snow-layer { position:absolute; inset:0; z-index:2; pointer-events:none; overflow:hidden; display:none; }
+    .snow-layer.on { display:block; }
+    .flake { position:absolute; top:-10px; width:6px; height:6px; border-radius:2px; background:rgba(255,255,255,.88); animation:fall linear infinite; }
+    @keyframes fall { to { transform:translateY(105dvh); } }
+    .scene-star {
+      position:absolute; z-index:5; width:46px; height:46px; border-radius:999px;
+      border:2px solid #fef08a; background:radial-gradient(circle,#fffbeb 0%,#facc15 55%,rgba(250,204,21,0) 75%);
+      color:#713f12; font-size:22px; display:flex; align-items:center; justify-content:center;
+      box-shadow:0 0 22px rgba(253,224,71,.95); animation:starFloat 2.2s ease-in-out infinite;
+    }
+    .scene-star.constellation {
+      width:36px; height:36px; font-size:17px;
+      background:radial-gradient(circle,#e0f2fe 0%,#93c5fd 58%,rgba(147,197,253,0) 78%);
+      border-color:#bae6fd; box-shadow:0 0 14px rgba(186,230,253,.8);
+    }
+    .scene-star.found { opacity:.38; filter:grayscale(.45); transform:scale(.82); }
+    @keyframes starFloat { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-58%) scale(1.14)} }
+    .hud { position:relative; z-index:3; display:flex; flex-wrap:wrap; gap:6px; padding:8px 10px; }
+    .pill { background:rgba(253,247,231,var(--box-alpha)); border:2px solid var(--ink); border-radius:999px; padding:4px 11px; font-size:calc(12px * var(--read-scale)); font-weight:900; }
+    .roster-rail {
+      position:absolute; left:8px; top:52px; z-index:16;
+      display:flex; flex-direction:column; gap:5px; max-height:calc(100% - 68px);
+      overflow-y:auto; -webkit-overflow-scrolling:touch; padding:4px; border-radius:14px;
+      background:rgba(11,23,20,.46); backdrop-filter:blur(4px); border:1.5px solid rgba(254,243,199,.45);
+    }
+    .orb-btn {
+      display:inline-flex; align-items:center; gap:5px; padding:4px 8px 4px 5px;
+      border-radius:999px; border:2px solid var(--ink); background:rgba(253,247,231,.94);
+      color:var(--ink); font-size:10.5px; font-weight:900; box-shadow:0 2px 0 rgba(0,0,0,.35);
+      white-space:nowrap;
+    }
+    .orb-dot { width:10px; height:10px; border-radius:999px; background:#94a3b8; border:1.5px solid var(--ink); flex:0 0 auto; }
+    .orb-btn.here { background:#fef08a; }
+    .orb-btn.here .orb-dot { background:#16a34a; }
+    .orb-btn.selected { outline:2.5px solid var(--crimson); }
+    .floor-zone {
+      position:relative; z-index:3; width:100%; flex:1; min-height:clamp(312px,46dvh,405px);
+      overflow:hidden; pointer-events:none;
+    }
+    .av {
+      position:absolute; bottom:auto; pointer-events:auto;
+      display:flex; flex-direction:column; align-items:center; cursor:pointer;
+      transition:filter .16s ease; will-change:left,top,transform;
+    }
+    .av.selected { z-index:15 !important; }
+    .av-body { position:relative; transition:transform .2s ease; display:flex; flex-direction:column; align-items:center; }
+    .av.flip .av-body { transform:scaleX(-1); }
+    .av-frame {
+      position:relative; width:clamp(142px,19vw,206px); height:clamp(212px,32dvh,304px);
+      border-radius:14px; overflow:hidden; filter:drop-shadow(0 6px 0 rgba(0,0,0,.42));
+      display:flex; align-items:flex-end; justify-content:center;
+    }
+    .av-frame.small { width:clamp(118px,15vw,164px); height:clamp(170px,25dvh,242px); }
+    .av-sprite {
+      width:100%; height:100%; background-repeat:no-repeat;
+      background-size:300% 100%; background-position:0% 0%;
+      transition:background-position .14s steps(1);
+    }
+    .av-solo { max-width:100%; max-height:100%; width:auto; height:100%; object-fit:contain; object-position:bottom center; pointer-events:none; display:none; }
+    .av-frame.solo-mode .av-sprite { display:none; }
+    .av-frame.solo-mode .av-solo { display:block; }
+    .av-shadow { width:72%; height:14px; margin-top:-6px; border-radius:50%; background:rgba(0,0,0,.45); pointer-events:none; }
+    .av-tag { margin-top:4px; padding:3px 10px; border-radius:999px; border:2.5px solid var(--ink); background:var(--panel); font-size:calc(11.5px * var(--read-scale)); font-weight:900; white-space:nowrap; }
+    .spark-aura {
+      position:absolute; left:50%; top:46%; width:196px; height:196px; transform:translate(-50%,-50%);
+      border-radius:999px; pointer-events:none; z-index:9;
+      background:radial-gradient(circle, rgba(254,240,138,.88) 0%, rgba(250,204,21,.4) 42%, rgba(250,204,21,0) 72%);
+      animation:auraBloom 1.15s ease-out forwards;
+    }
+    .spark-mote { position:absolute; left:50%; top:50%; color:#fef08a; font-size:18px; text-shadow:0 0 10px #f59e0b; pointer-events:none; z-index:10; animation:moteRise 1.1s ease-out forwards; }
+    @keyframes auraBloom { 0%{opacity:0;transform:translate(-50%,-50%) scale(.45)} 35%{opacity:1} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.38)} }
+    @keyframes moteRise { 0%{opacity:1;transform:translate(-50%,-50%) scale(.7)} 100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% - 88px)) scale(1.25)} }
+    body.no-motion .av-sprite { background-position:0% 0% !important; }
+    body.postal-mode .top, body.postal-mode .guide-strip, body.postal-mode .panel, body.postal-mode .hud, body.postal-mode .roster-rail { display:none; }
+    body.theater-mode .guide-strip, body.theater-mode .hud { opacity:.35; }
+    @media (max-width:430px) { .top .secondary-ctl { display:none; } .roster-rail { top:92px; max-height:calc(100% - 104px); } }
+    @media (max-width:820px) and (orientation:landscape) { .floor-zone, .roster-rail { display:none; } }
+    .panel { background:linear-gradient(180deg,#fef9ec 0%,#f3e8cf 100%); border-top:3px solid var(--accent); padding:10px 12px calc(env(safe-area-inset-bottom) + 12px); display:grid; gap:8px; }
+    .box { background:rgba(255,255,255,var(--box-alpha)); border:2.5px solid var(--ink); border-radius:12px; padding:9px 11px; font-size:calc(13px * var(--read-scale)); font-weight:800; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+    .explain-bar { background:#ecfdf5; border:2px solid var(--pine-2); color:#0f3d21; border-radius:10px; padding:6px 10px; font-size:calc(12px * var(--read-scale)); font-weight:800; }
+    .sign-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:999px; border:2px solid var(--ink); font-size:11.5px; font-weight:900; background:#fee2e2; color:#991b1b; }
+    .sign-badge.open { background:#dcfce7; color:#166534; }
+    .modal-bg { position:fixed; inset:0; z-index:40; background:rgba(7,17,13,.8); display:none; align-items:center; justify-content:center; padding:12px; }
+    .modal-bg.open { display:flex; }
+    .modal { width:100%; max-width:760px; max-height:88dvh; overflow:auto; background:var(--panel); border:3.5px solid var(--accent); border-radius:16px; padding:13px; display:grid; gap:10px; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; border-bottom:2.5px solid var(--pine); padding-bottom:6px; font-weight:900; }
+    .map-box { position:relative; width:100%; aspect-ratio:16/9; border:2.5px solid var(--ink); border-radius:12px; overflow:hidden; background:#15201c; }
+    .map-box img.map-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(.84); z-index:1; }
+    .map-box #pins { position:absolute; inset:0; z-index:2; pointer-events:none; }
+    .pin { position:absolute; transform:translate(-50%,-50%); min-width:30px; height:30px; border-radius:999px; border:2px solid var(--ink); background:#fff9e6; font-size:13px; display:inline-flex; align-items:center; justify-content:center; gap:3px; padding:0 6px; cursor:pointer; pointer-events:auto; box-shadow:0 2px 0 var(--ink); font-weight:900; }
+    .pin.star-daily { box-shadow:0 0 0 3px #facc15, 0 2px 0 var(--ink); background:#fef08a; }
+    .pin.lit { box-shadow:0 0 0 3px #38bdf8, 0 2px 0 var(--ink); }
+    .pin.active { background:var(--crimson); color:#fff; transform:translate(-50%,-50%) scale(1.18); z-index:4; }
+    .pin-lbl { display:none; font-size:9px; font-weight:900; white-space:nowrap; }
+    body.show-labels .pin-lbl { display:inline; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px; }
+    .preview-thumb { width:100%; max-height:155px; object-fit:cover; border-radius:10px; border:2px solid var(--ink); }
+    .progress { width:100%; height:7px; background:#e2e8f0; border-radius:999px; overflow:hidden; border:1.5px solid var(--ink); }
+    .progress > div { height:100%; width:0%; background:var(--pine-2); transition:width .2s; }
+  </style>
+</head>
+<body>
+  <div id="splash" class="splash">
+    <div class="splash-card">
+      <div class="badge-xmas" id="seasonBadge" style="margin:0 auto">Nochebuena · 2026</div>
+      <h2 id="splashTitle" style="margin:0;font-weight:900">El Pueblo de los Ramos López</h2>
+      <p id="splashCopy" style="margin:0;font-size:14px;line-height:1.5">Un pueblo encendido para celebrar lo que somos, escuchar deseos en música de sobremesa y guardar lo que viene.</p>
+      <button id="openGiftBtn" class="act" type="button">Abrir regalo</button>
+    </div>
+  </div>
+
+  <header class="top">
+    <span class="brand">Ramos López <span class="badge-xmas">Navidad</span></span>
+    <select id="roomSel"></select>
+    <button id="homeBtn" type="button">Sala</button>
+    <button id="surpriseBtn" class="secondary-ctl" type="button">Sorpréndeme</button>
+    <button id="gatherBtn" class="secondary-ctl" type="button">Reunir a todos</button>
+    <button id="mapBtn" class="act" type="button">Mapa</button>
+    <button id="cardBtn" class="pine" type="button">Postal y deseos</button>
+    <select id="trackSel" class="secondary-ctl">
+      <option value="pueblo">Melodía: Plaza</option>
+      <option value="nieve">Melodía: Nieve</option>
+      <option value="taller">Melodía: Taller</option>
+      <option value="costa">Melodía: Costa</option>
+    </select>
+    <button id="audioBtn" type="button">Música: No</button>
+    <input id="volRange" class="secondary-ctl" type="range" min="0" max="100" value="65" style="width:68px;padding:2px" />
+    <button id="walkBtn" class="secondary-ctl" type="button">Paseo: Sí</button>
+    <button id="snowBtn" class="secondary-ctl" type="button">Nieve: No</button>
+    <button id="moodBtn" class="secondary-ctl" type="button">Luz: Día</button>
+    <button id="readBtn" class="secondary-ctl" type="button">Letra+</button>
+    <button id="theaterBtn" class="secondary-ctl" type="button">Pantalla limpia</button>
+    <button id="postalBtn" class="secondary-ctl" type="button">Solo foto</button>
+    <button id="hostBtn" type="button" title="Llave de la casa">🔑</button>
+    <label class="btn host-only" for="picker">Álbum</label>
+    <input id="picker" type="file" accept="image/*" multiple webkitdirectory />
+    <label class="btn secondary-ctl host-only" for="jsonPicker">Traer recuerdos</label>
+    <input id="jsonPicker" type="file" accept="application/json" />
+    <button id="packBtn" class="secondary-ctl host-only" type="button">Guardar regalo</button>
+  </header>
+
+  <div class="guide-strip">
+    <span id="guideText">Toca una esferita lateral para invocar o retirar a alguien; toca a un familiar para abrazarlo.</span>
+    <span id="chronicleText">Crónica de sobremesa.</span>
+  </div>
+
+  <main class="stage">
+    <img id="roomImg" class="room" alt="Escenario familiar" />
+    <div id="snowLayer" class="snow-layer"></div>
+    <div class="hud">
+      <span id="roomPill" class="pill">Sala</span>
+      <span id="streakPill" class="pill">Visitas: 1d</span>
+      <span id="hugPill" class="pill">Abrazos: 0</span>
+      <span id="starPill" class="pill">Hoy: 0/5 · Total: 0/23</span>
+      <span id="missionPill" class="pill">Brindis: 0/3</span>
+      <span id="aishaPill" class="pill">Aisha: 💛80</span>
+    </div>
+    <aside id="rosterRail" class="roster-rail" aria-label="Invocar familia"></aside>
+    <div id="floorZone" class="floor-zone"></div>
+  </main>
+
+  <section class="panel">
+    <div id="explainBar" class="explain-bar">Cada día brillan 5 estrellas de turno y cada firma se protege con su PIN personal.</div>
+    <div class="box">
+      <span id="msg">Que esta noche nos encuentre reunidos en el afecto, sin importar el reloj.</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button id="hugBtn" class="rose" type="button">Abrazar</button>
+        <button id="hereBtn" type="button">Mandar cariño</button>
+        <button id="sparkBtn" type="button">Chispa de ánimo</button>
+        <button id="goalDoneBtn" class="pine" type="button">Cumplir propósito</button>
+        <button id="starBtn" type="button">Buscar estrella</button>
+        <button id="chickenBtn" type="button">Pollito</button>
+        <button id="tacoBtn" type="button">Taquito</button>
+        <button id="brushBtn" type="button">Cepillar</button>
+        <button id="napBtn" type="button">Arrullar</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+      <select id="fromSel"></select>
+      <button id="unlockSignerBtn" type="button" class="sign-badge">🔒 Desbloquear firma</button>
+      <input id="goalInp" type="text" placeholder="Propósito para enero (ej. descansar tras guardia)..." style="flex:1;min-width:185px;padding:7px 10px;border:2.5px solid var(--ink);border-radius:10px;font-weight:800" />
+      <input id="noteInp" type="text" placeholder="Escribe un deseo o recado para este lugar..." style="flex:1;min-width:175px;padding:7px 10px;border:2.5px solid var(--ink);border-radius:10px;font-weight:800" />
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:900;"><input id="capsInp" type="checkbox" /> Guardar para 2027</label>
+      <button id="saveNoteBtn" class="act" type="button">Dejar deseo</button>
+    </div>
+    <div class="progress host-only"><div id="progBar"></div></div>
+  </section>
+
+  <div id="mapModal" class="modal-bg" onclick="if(event.target===this)closeModal('mapModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>Mapa del pueblo</strong>
+        <div style="display:flex;gap:6px;">
+          <button id="lblBtn" type="button">Nombres</button>
+          <button id="calBtn" class="host-only" type="button">Acomodar puntos</button>
+          <button class="act" type="button" onclick="closeModal('mapModal')">Cerrar</button>
+        </div>
+      </div>
+      <div class="box" style="background:#fef3c7">Los círculos dorados tienen la estrella del día; los azules ya guardan deseos o constelación.</div>
+      <div class="grid-2">
+        <div id="mapInfo" class="box">Elige un lugar en el mapa.</div>
+        <img id="mapPreviewImg" class="preview-thumb" alt="Vista previa del lugar" />
+      </div>
+      <div id="mapBox" class="map-box">
+        <img id="mapImg" class="map-bg" alt="Mapa del pueblo" />
+        <div id="pins"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <button id="contrastBtn" type="button">Más claridad</button>
+        <button id="enterRoomBtn" class="act" type="button">Entrar aquí</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cardModal" class="modal-bg" onclick="if(event.target===this)closeModal('cardModal')">
+    <div class="modal">
+      <div class="modal-head"><strong>Postal, cancionero y propósitos</strong><button class="act" type="button" onclick="closeModal('cardModal')">Cerrar</button></div>
+      <div class="box" style="background:#fef3c7">Aquí puedes escuchar los deseos como canciones, ver los propósitos de cada quien o guardar tu carta familiar.</div>
+      <div class="box" style="display:block;line-height:1.55">
+        <strong>Carta de sobremesa:</strong> Que no nos falte la mesa compartida, la palabra amable ni la alegría de volver a encontrarnos.
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button id="playAllBtn" class="pine" type="button">Escuchar todos los deseos</button>
+        <button id="expLetterBtn" type="button">Descargar carta</button>
+        <button id="expJsonBtn" class="host-only" type="button">Respaldo de deseos</button>
+        <button id="checkMissingBtn" class="host-only" type="button">Ver fotos pendientes</button>
+      </div>
+      <div id="goalsBoard" class="grid-2"></div>
+      <div id="notesList" class="box" style="display:block;font-size:12.5px;">Todavía no hay deseos aquí; escribe uno abajo y se volverá melodía.</div>
+      <div id="missingBox" class="box" style="display:none;font-size:12.5px;"></div>
+    </div>
+  </div>
+
+  <div id="pinModal" class="modal-bg" onclick="if(event.target===this)closeModal('pinModal')">
+    <div class="modal" style="max-width:360px">
+      <div class="modal-head"><strong id="pinModalTitle">PIN de firma</strong><button class="act" type="button" onclick="closeModal('pinModal')">Cerrar</button></div>
+      <div class="box" style="display:block;font-size:12.5px;line-height:1.45" id="pinModalDesc">Escribe tu PIN personal para firmar a nombre de este integrante.</div>
+      <input id="pinInp" type="password" inputmode="numeric" maxlength="6" placeholder="PIN de 4 dígitos" style="width:100%;padding:10px 12px;border:2.5px solid var(--ink);border-radius:10px;font-weight:900;text-align:center;letter-spacing:0.2em" />
+      <div id="pinErr" style="color:#b91c1c;font-size:12px;font-weight:900;display:none">PIN incorrecto. Intenta de nuevo.</div>
+      <button id="pinConfirmBtn" class="pine" type="button">Desbloquear firma</button>
+    </div>
+  </div>
+
+  <script>
+    const HOST_PIN = "2026";
+    const MEMBER_PINS = {
+      "Mel":"2505","Armando":"1001","Angélica":"1002","Armando H.":"1003","Edith":"1004",
+      "José Luis":"1005","Iván":"1006","Luis":"1007","Pablo":"1008","Sofi":"1009",
+      "Aisha":"1010","Romina":"1011","Pau":"1012","Victoria":"1013"
+    };
+    const EMBEDDED_ASSETS = {};
+    const ROOMS = [
+      ["casa_sala","Sala de la casa","rlfam_room_todos_casa_sala_v1",50,52,"🛋️","#d4a238","Donde el árbol guarda el eco de todas las voces que vuelven."],
+      ["casa_comedor","Comedor","rlfam_room_todos_casa_comedor_v1",46,52,"🍽️","#b91c1c","La mesa larga donde cada asiento conserva un afecto."],
+      ["casa_fachada","Afuera de la casa","rlfam_room_todos_casa_fachada_v1",50,62,"🏡","#15803d","El umbral que reconoce los pasos de la familia antes de llamar."],
+      ["casa_terraza","Terraza","rlfam_room_todos_casa_terraza_v1",50,42,"🌿","#22c55e","Entre macetas y brisa, el aire respira otra vez."],
+      ["ralo_elect","Ralo Elect","rlfam_room_raloelect_papa_armando_v1",69,70,"⚡","#eab308","Oficio, cálculo y firmeza heredada."],
+      ["instituto_hermes","Hermes","rlfam_room_hermes_armando_v1",70,22,"📐","#38bdf8","Donde el estudio se vuelve oficio."],
+      ["boutique_angelica","Angie","rlfam_room_boutique_angelica_v1",29,76,"👗","#e11d48","Elegancia y cuidado hechos prenda."],
+      ["casa_edith","Casa de Edith","rlfam_room_casa_edith_v1",40,78,"🏠","#ea580c","Refugio sereno con llave abierta."],
+      ["trabajo_jose_luis","Magna","rlfam_room_magna_jose_luis_v1",80,59,"💼","#64748b","Disciplina de jornada y regreso."],
+      ["estudio_ivan","Estudio de Iván","rlfam_room_estudio_ivan_v1",15,74,"🖋️","#a855f7","Historia convertida en trazo."],
+      ["lab_luis","Laboratorio de Luis","rlfam_room_lab_luis_v1",14,36,"🧪","#06b6d4","Rigor al servicio de la vida."],
+      ["depto_pablo","Depa de Pablo","rlfam_room_depto_pablo_v1",56,76,"🏢","#60a5fa","Ternura cotidiana en casa."],
+      ["estudio_sofi_stream","Estudio de Sofi","rlfam_room_estudio_sofi_aisha_v1",20,56,"🩺","#f43f5e","Guardia, luz y Aisha a los pies."],
+      ["cuarto_romina","Cuarto de Romina","rlfam_room_cuarto_romina_v1",47,28,"🎀","#fb7185","Sueños con voz propia."],
+      ["cuarto_pau","Cuarto de Pau","rlfam_room_cuarto_pau_v1",55,28,"🎨","#c084fc","Tardes de invención."],
+      ["cuarto_victoria","Cuarto de Victoria","rlfam_room_cuarto_victoria_v1",63,28,"🌟","#facc15","Constelación de asombro."],
+      ["escenario_cultural","Evento de las niñas","rlfam_room_todos_escenario_cultural_v1",27,26,"🎭","#e879f9","Aplausos con el alma en la mano."],
+      ["aula_escolar","Escuela de las niñas","rlfam_room_todos_escuela_v1",38,24,"📚","#4ade80","Primeras letras que crecen."],
+      ["plaza_armas","Centro","rlfam_room_todos_centro_v1",34,48,"🏛️","#d97706","Corazón de piedra y campanas."],
+      ["cinepolis","Cine","rlfam_room_todos_cine_v1",74,48,"🎬","#ef4444","Historias compartidas."],
+      ["cc_slp","Centro comercial","rlfam_room_todos_dorado_v1",66,42,"🛍️","#fbbf24","Paseo de Navidad."],
+      ["ciudad_viaje","Viaje por la ciudad","rlfam_room_todos_viaje_ciudad_v1",86,25,"🧳","#38bdf8","Avenidas nuevas."],
+      ["playa","Viaje por la playa","rlfam_room_todos_viaje_playa_v1",87,79,"🏖️","#2dd4bf","Horizonte abierto."]
+    ];
+    const STAR_SPOTS = {
+      casa_sala:{x:82,y:34,hint:"junto al árbol de la sala"}, casa_comedor:{x:18,y:38,hint:"sobre el aparador del comedor"},
+      casa_fachada:{x:80,y:46,hint:"junto al farol del umbral"}, casa_terraza:{x:82,y:34,hint:"junto a las macetas de la terraza"},
+      ralo_elect:{x:18,y:36,hint:"sobre el tablero del taller"}, instituto_hermes:{x:82,y:32,hint:"junto al pizarrón de estudio"},
+      boutique_angelica:{x:80,y:36,hint:"entre el escaparate de Angie"}, casa_edith:{x:18,y:36,hint:"junto a la ventana de Edith"},
+      trabajo_jose_luis:{x:16,y:40,hint:"sobre la mesa de turno"}, estudio_ivan:{x:82,y:34,hint:"junto al caballete de Iván"},
+      lab_luis:{x:82,y:32,hint:"cerca de la vitrina del laboratorio"}, depto_pablo:{x:18,y:38,hint:"junto al librero del depa"},
+      estudio_sofi_stream:{x:84,y:28,hint:"cerca del rincón de luz del estudio"}, cuarto_romina:{x:18,y:30,hint:"junto al tocador de Romina"},
+      cuarto_pau:{x:82,y:28,hint:"junto a la repisa de Pau"}, cuarto_victoria:{x:20,y:30,hint:"sobre la cabecera de Victoria"},
+      escenario_cultural:{x:80,y:32,hint:"junto al telón del foro"}, aula_escolar:{x:82,y:30,hint:"junto al estante de lectura"},
+      plaza_armas:{x:78,y:38,hint:"junto al quiosco de la plaza"}, cinepolis:{x:18,y:36,hint:"cerca de la marquesina del cine"},
+      cc_slp:{x:80,y:32,hint:"junto al escaparate dorado"}, ciudad_viaje:{x:20,y:32,hint:"junto al mirador de la avenida"},
+      playa:{x:76,y:58,hint:"sobre la arena tibia de la orilla"}
+    };
+    const AVATARS = [
+      { id:"papa_armando", name:"Armando", base:"rlfam_avatar_papa_armando_v1", home:"ralo_elect", isPet:false, quote:"Cimiento firme en cada obra.", goal:"Cerrar cotizaciones y descansar en el taller.", leitmotiv:[523.25,659.25,783.99] },
+      { id:"mama_angelica", name:"Angélica", base:"rlfam_avatar_mama_angelica_v1", home:"boutique_angelica", isPet:false, quote:"Cuidado que embellece la casa.", goal:"Entregar pedidos de Angie con calma.", leitmotiv:[587.33,783.99,880] },
+      { id:"armando_hermes", name:"Armando H.", base:"rlfam_avatar_armando_hermes_v1", home:"instituto_hermes", isPet:false, quote:"Puentes entre aula y vida.", goal:"Avanzar en paz sin agotarse.", leitmotiv:[440,659.25,783.99] },
+      { id:"edith", name:"Edith", base:"rlfam_avatar_edith_v1", home:"casa_edith", isPet:false, quote:"Calor que ordena el ruido.", goal:"Regalarse tardes de lectura.", leitmotiv:[659.25,783.99,1046.5] },
+      { id:"jose_luis", name:"José Luis", base:"rlfam_avatar_jose_luis_v1", home:"trabajo_jose_luis", isPet:false, quote:"Lealtad en cada jornada.", goal:"Soltar el pendiente al llegar a casa.", leitmotiv:[392,523.25,659.25] },
+      { id:"ivan", name:"Iván", base:"rlfam_avatar_ivan_v1", home:"estudio_ivan", isPet:false, quote:"Pulso firme y memoria.", goal:"Terminar su boceto pendiente.", leitmotiv:[493.88,659.25,880] },
+      { id:"luis", name:"Luis", base:"rlfam_avatar_luis_v1", home:"lab_luis", isPet:false, quote:"Serenidad exacta.", goal:"Cuidar pausas entre turnos.", leitmotiv:[523.25,698.46,880] },
+      { id:"pablo", name:"Pablo", base:"rlfam_avatar_pablo_v1", home:"depto_pablo", isPet:false, quote:"Ternura en equipo.", goal:"Noche de cuentos con las niñas.", leitmotiv:[587.33,783.99,987.77] },
+      { id:"sofi", name:"Sofi", base:"rlfam_avatar_sofi_v1", home:"estudio_sofi_stream", isPet:false, quote:"Vocación y luz en guardia.", goal:"Respirar hondo al salir de guardia.", leitmotiv:[659.25,880,1046.5] },
+      { id:"aisha", name:"Aisha", base:"rlfam_avatar_aisha_v1", home:"estudio_sofi_stream", isPet:true, quote:"Cascabel fiel del hogar.", goal:"Paseo al sol y siesta larga.", leitmotiv:[783.99,987.77,1174.66] },
+      { id:"romina", name:"Romina", base:"rlfam_avatar_romina_v1", home:"cuarto_romina", isPet:false, quote:"Mirada limpia hacia 2027.", goal:"Leer dos capítulos cada noche.", leitmotiv:[698.46,880,1046.5] },
+      { id:"pau", name:"Pau", base:"rlfam_avatar_pau_v1", home:"cuarto_pau", isPet:false, quote:"Imaginación sin límites.", goal:"Terminar su dibujo navideño.", leitmotiv:[783.99,880,1046.5] },
+      { id:"victoria", name:"Victoria", base:"rlfam_avatar_victoria_v1", home:"cuarto_victoria", isPet:false, quote:"Risa que alumbra la sala.", goal:"Compartir una estrella con todos.", leitmotiv:[880,1046.5,1318.5] }
+    ];
+    const TRACKS = {
+      pueblo:{ tempo:235, lead:[523.25,659.25,783.99,880,783.99,659.25,587.33,698.46,783.99,659.25,523.25,392], bass:[130.81,130.81,196,130.81,174.61,174.61,196,146.83,130.81,196,130.81,98] },
+      nieve:{ tempo:305, lead:[659.25,659.25,659.25,523.25,587.33,659.25,783.99,698.46,659.25,587.33,523.25,392], bass:[130.81,164.81,196,130.81,146.83,174.61,196,164.81,130.81,146.83,130.81,98] },
+      taller:{ tempo:215, lead:[440,523.25,659.25,587.33,523.25,440,392,493.88,587.33,523.25,440,329.63], bass:[110,110,164.81,110,130.81,130.81,146.83,196,110,164.81,110,82.41] },
+      costa:{ tempo:260, lead:[392,493.88,587.33,783.99,659.25,587.33,493.88,587.33,659.25,783.99,659.25,587.33], bass:[98,123.47,146.83,196,164.81,146.83,123.47,146.83,164.81,196,164.81,146.83] }
+    };
+    const LIGHTS = [["Día","brightness(1)"],["Tarde","brightness(.86) sepia(.12)"],["Noche","brightness(.62) hue-rotate(15deg)"]];
+    const STORE_KEY = "rl_fam_navidad_2026_v9_1";
+    const mem = JSON.parse(localStorage.getItem(STORE_KEY) || localStorage.getItem("rl_fam_navidad_2026_v9") || "{}");
+    const todayKey = new Date().toISOString().slice(0,10);
+    const legacyStars = Array.isArray(mem.starsFound) ? mem.starsFound : [];
+    const state = {
+      room: mem.room || "casa_sala", mapPick: mem.mapPick || "casa_sala", selectedAvatar: mem.selectedAvatar || "papa_armando",
+      fromName: mem.fromName || "Mel", lightIdx: 0, gatherHere: false, calibrate: false, walkEnabled: mem.walkEnabled ?? true,
+      invited: mem.invited || {}, dismissed: mem.dismissed || {},
+      hugs: mem.hugs || 0, hugByAvatar: mem.hugByAvatar || {}, goals: mem.goals || {},
+      starsTotal: Array.isArray(mem.starsTotal) ? mem.starsTotal : [...new Set(legacyStars)],
+      starsDaily: mem.starsDaily || {},
+      aishaMood: mem.aishaMood || 80, vault: mem.vault || {},
+      pinsCustom: mem.pinsCustom || {}, streak: mem.streak || 1, lastDay: mem.lastDay || todayKey
+    };
+    if (state.lastDay !== todayKey) { state.streak += 1; state.lastDay = todayKey; }
+    const assets = new Map(Object.entries(EMBEDDED_ASSETS));
+    const walkers = new Map();
+    const stripMode = new Map();
+    let hostUnlocked = false, unlockedSigner = null, pendingSignedAction = null;
+
+    function updateSignerBadge(){
+      const b = document.getElementById("unlockSignerBtn");
+      const open = unlockedSigner === state.fromName;
+      b.classList.toggle("open", open);
+      b.textContent = open ? `🔓 ${state.fromName}` : `🔒 Desbloquear ${state.fromName}`;
+    }
+    function requireSignerPin(actionFn){
+      if (unlockedSigner === state.fromName || hostUnlocked) { actionFn(); return; }
+      pendingSignedAction = actionFn;
+      document.getElementById("pinModalTitle").textContent = `PIN de ${state.fromName}`;
+      document.getElementById("pinModalDesc").textContent = `Escribe el PIN personal de ${state.fromName} para firmar a su nombre.`;
+      document.getElementById("pinInp").value = "";
+      document.getElementById("pinErr").style.display = "none";
+      document.getElementById("pinModal").classList.add("open");
+      setTimeout(() => document.getElementById("pinInp").focus(), 120);
+    }
+    function verifySignerPin(){
+      const val = document.getElementById("pinInp").value.trim();
+      const expected = MEMBER_PINS[state.fromName] || HOST_PIN;
+      if (val === expected) {
+        unlockedSigner = state.fromName; closeModal("pinModal"); updateSignerBadge();
+        explain(`Firma desbloqueada para ${state.fromName}.`);
+        if (pendingSignedAction) { const fn = pendingSignedAction; pendingSignedAction = null; fn(); }
+      } else { document.getElementById("pinErr").style.display = "block"; }
+    }
+    function getDailyStarRooms(dayStr = todayKey){
+      let seed = 2166136261;
+      for (const ch of dayStr) { seed ^= ch.charCodeAt(0); seed = Math.imul(seed, 16777619); }
+      const ids = ROOMS.map(r => r[0]); const picked = [];
+      for (let i = 0; i < 5; i++) {
+        seed = Math.imul(seed ^ (i + 17), 1664525) + 1013904223;
+        const idx = (seed >>> 0) % ids.length;
+        const candidate = ids.splice(idx, 1)[0]; if (candidate) picked.push(candidate);
+      }
+      return picked;
+    }
+    const DAILY_STARS = getDailyStarRooms(todayKey);
+
+    function openDB(){ return new Promise((res, rej) => { const req = indexedDB.open("rl_fam_v3_db", 1); req.onupgradeneeded = () => { req.result.createObjectStore("imgs"); req.result.createObjectStore("state"); }; req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error); }); }
+    async function saveDB(){ try { const db = await openDB(); const tx = db.transaction(["state","imgs"],"readwrite"); tx.objectStore("state").put(state, "main"); for (const [k, v] of assets.entries()) tx.objectStore("imgs").put(v, k); } catch (_) {} }
+    async function loadDB(){ try { const db = await openDB(); const tx = db.transaction(["state","imgs"],"readonly"); const st = await new Promise(r => { const q = tx.objectStore("state").get("main"); q.onsuccess = () => r(q.result); }); if (st && st.vault) Object.assign(state, st); const keys = await new Promise(r => { const q = tx.objectStore("imgs").getAllKeys(); q.onsuccess = () => r(q.result||[]); }); for (const k of keys) { const v = await new Promise(r => { const q = tx.objectStore("imgs").get(k); q.onsuccess = () => r(q.result); }); if (v && !assets.has(k)) assets.set(k, v); } } catch (_) {} }
+    function fallbackSvg(label){ const s = `<svg xmlns='http://www.w3.org/2000/svg' width='320' height='240'><rect width='100%' height='100%' fill='#14532d'/><text x='50%' y='52%' dominant-baseline='middle' text-anchor='middle' fill='#fef3c7' font-family='sans-serif' font-size='18'>${label.replace(/[<&>]/g,"")}</text></svg>`; return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s); }
+    function resolveImg(base, folder){ if (assets.has(base)) return assets.get(base); for (const [k, v] of assets.entries()) if (k.includes(base)) return v; return `./assets/${folder}/${base}.png`; }
+    function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); saveDB(); }
+    function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+    function getRoomCoords(r){ return state.pinsCustom[r[0]] || { x:r[3], y:r[4] }; }
+    function setProgress(pct){ document.getElementById("progBar").style.width = `${Math.max(0,Math.min(100,pct))}%`; }
+    function explain(txt){ document.getElementById("explainBar").textContent = txt; }
+    function getAvatar(id){ return AVATARS.find(a => a.id === id) || AVATARS[0]; }
+
+    let audioCtx = null, gbTimer = null, gbStep = 0, masterGain = null, lowpass = null;
+    function volFactor(){ return (Number(document.getElementById("volRange")?.value ?? 65) / 100); }
+    function ensureAudio(){
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (!lowpass) { lowpass = audioCtx.createBiquadFilter(); lowpass.type = "lowpass"; lowpass.frequency.value = 2350; masterGain = audioCtx.createGain(); masterGain.gain.value = 0.85; lowpass.connect(masterGain); masterGain.connect(audioCtx.destination); }
+      return audioCtx;
+    }
+    function playTone(freq, dur, type="triangle", peak=0.03, delay=0){
+      const v = volFactor(); if (v <= 0.005) return;
+      const ctx = ensureAudio(), t0 = ctx.currentTime + delay;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak * v, t0 + 0.025); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g); g.connect(lowpass); osc.start(t0); osc.stop(t0 + dur + 0.03);
+    }
+    function playFanfare(){ [523.25,659.25,783.99,1046.5].forEach((n,i)=>playTone(n,0.34,"triangle",0.04,i*0.14)); }
+    function playLeitmotiv(notes){ (notes || [523.25,659.25,783.99]).forEach((n,i)=>playTone(n,0.28,"sine",0.042,i*0.13)); }
+    function startTrack(){
+      clearInterval(gbTimer); gbStep = 0;
+      const tr = TRACKS[document.getElementById("trackSel").value] || TRACKS.pueblo;
+      gbTimer = setInterval(() => {
+        const i = gbStep % tr.lead.length;
+        playTone(tr.lead[i], 0.2, "triangle", 0.028, 0);
+        playTone(tr.lead[i] * 1.5, 0.14, "sine", 0.011, 0.04);
+        if (gbStep % 2 === 0) playTone(tr.bass[i], 0.34, "sine", 0.038, 0.02);
+        gbStep += 1;
+      }, tr.tempo);
+      document.getElementById("audioBtn").textContent = "Música: Sí";
+    }
+    function playWishMelody(text){
+      const waltz = [523.25,659.25,783.99,698.46,880,1046.5];
+      let h = 2166136261;
+      for (const ch of String(text || "RL-FAM")) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+      for (let k = 0; k < 6; k++) playTone(waltz[Math.abs(h >> (k*3)) % waltz.length], 0.28, "triangle", 0.04, k*0.19);
+    }
+    function buildSnow(){ const layer = document.getElementById("snowLayer"); if (layer.dataset.ready) return; layer.dataset.ready = "1"; layer.innerHTML = Array.from({length:24}, (_,i) => `<div class="flake" style="left:${(i*4.2)%100}%;animation-duration:${6+(i%5)*2}s;animation-delay:${-(i%7)}s;opacity:${0.4+(i%5)*0.12}"></div>`).join(""); }
+    function missionCount(){ const n = Object.values(state.vault).reduce((a,arr)=>a+(arr?.length||0),0); return (state.gatherHere?1:0)+(n>0?1:0)+(state.hugs>=3?1:0); }
+    function goRoom(roomId){ state.room = roomId; state.mapPick = roomId; state.gatherHere = false; save(); playTone(587.33,0.18,"sine",0.028,0); playTone(880,0.26,"triangle",0.028,0.11); render(); }
+
+    function isAvatarInRoom(av, roomId){
+      const roomDismissed = state.dismissed[roomId] || {};
+      if (roomDismissed[av.id]) return false;
+      if (state.invited[av.id] === roomId) return true;
+      if (state.gatherHere) return true;
+      return av.home === roomId || roomId === "casa_sala" || roomId === "casa_comedor";
+    }
+
+    function toggleInviteAvatar(id){
+      const av = getAvatar(id);
+      const roomId = state.room;
+      state.selectedAvatar = av.id;
+      state.dismissed[roomId] = state.dismissed[roomId] || {};
+      if (state.gatherHere) {
+        state.gatherHere = false;
+        state.invited = {};
+        AVATARS.forEach(a => { if (a.id !== av.id) state.dismissed[roomId][a.id] = true; });
+        delete state.dismissed[roomId][av.id];
+        state.invited[av.id] = roomId;
+        explain(`Dejamos solo a ${av.name} en este lugar.`);
+      } else if (isAvatarInRoom(av, roomId)) {
+        delete state.invited[av.id];
+        state.dismissed[roomId][av.id] = true;
+        playTone(440, 0.14, "sine", 0.02, 0);
+        explain(`${av.name} se retiró de este lugar.`);
+      } else {
+        delete state.dismissed[roomId][av.id];
+        state.invited[av.id] = roomId;
+        playLeitmotiv(av.leitmotiv);
+        explain(`Invocaste a ${av.name} a este lugar.`);
+      }
+      save(); render();
+    }
+
+    const roomSel = document.getElementById("roomSel");
+    ROOMS.forEach(([id,name]) => { const o = document.createElement("option"); o.value = id; o.textContent = name; roomSel.appendChild(o); });
+    roomSel.onchange = () => goRoom(roomSel.value);
+    const fromSel = document.getElementById("fromSel");
+    ["Mel", ...AVATARS.map(a => a.name)].forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = `Firma: ${n}`; fromSel.appendChild(o); });
+    fromSel.value = state.fromName;
+    fromSel.onchange = () => { state.fromName = fromSel.value; save(); updateSignerBadge(); };
+    document.getElementById("unlockSignerBtn").onclick = () => requireSignerPin(() => {});
+    document.getElementById("pinConfirmBtn").onclick = verifySignerPin;
+    document.getElementById("pinInp").onkeydown = (e) => { if (e.key === "Enter") verifySignerPin(); };
+
+    document.getElementById("hostBtn").onclick = () => {
+      if (hostUnlocked) { hostUnlocked = false; state.calibrate = false; document.body.classList.remove("host-unlocked"); explain("Listo: la vista quedó limpia para la familia."); return; }
+      const pin = prompt("Clave de la casa:");
+      if (pin === HOST_PIN) { hostUnlocked = true; document.body.classList.add("host-unlocked"); explain("Ya puedes acomodar fotos, puntos del mapa o descargar una copia."); }
+    };
+    document.getElementById("openGiftBtn").onclick = () => { document.getElementById("splash").classList.add("hidden"); playFanfare(); };
+    document.getElementById("homeBtn").onclick = () => goRoom("casa_sala");
+    document.getElementById("surpriseBtn").onclick = () => { const r = ROOMS[Math.floor(Math.random()*ROOMS.length)]; goRoom(r[0]); };
+    document.getElementById("gatherBtn").onclick = () => {
+      const roomId = state.room;
+      const anyGatheredOrInvited = state.gatherHere || Object.values(state.invited).includes(roomId);
+      if (anyGatheredOrInvited) {
+        state.gatherHere = false;
+        Object.keys(state.invited).forEach(k => { if (state.invited[k] === roomId) delete state.invited[k]; });
+        state.dismissed[roomId] = {};
+        AVATARS.forEach(a => {
+          if (a.home !== roomId && roomId !== "casa_sala" && roomId !== "casa_comedor") {
+            state.dismissed[roomId][a.id] = true;
+          }
+        });
+        save();
+        playTone(659.25,0.18,"sine",0.025,0);
+        explain("Nos vemos: retiramos a los invitados y cada quien volvió a su casa.");
+      } else {
+        state.gatherHere = true;
+        state.dismissed[roomId] = {};
+        save();
+        playFanfare();
+        explain("Reunimos a toda la familia a caminar por el lugar.");
+      }
+      render();
+    };
+    document.getElementById("walkBtn").onclick = () => { state.walkEnabled = !state.walkEnabled; document.body.classList.toggle("no-motion", !state.walkEnabled); document.getElementById("walkBtn").textContent = `Paseo: ${state.walkEnabled?"Sí":"No"}`; save(); };
+    document.getElementById("trackSel").onchange = () => { if (gbTimer) startTrack(); };
+    document.getElementById("audioBtn").onclick = () => { if (gbTimer) { clearInterval(gbTimer); gbTimer = null; document.getElementById("audioBtn").textContent = "Música: No"; } else startTrack(); };
+    document.getElementById("snowBtn").onclick = () => { buildSnow(); const l = document.getElementById("snowLayer"); l.classList.toggle("on"); document.getElementById("snowBtn").textContent = `Nieve: ${l.classList.contains("on")?"Sí":"No"}`; };
+    document.getElementById("moodBtn").onclick = () => { state.lightIdx = (state.lightIdx+1)%LIGHTS.length; document.documentElement.style.setProperty("--light", LIGHTS[state.lightIdx][1]); document.getElementById("moodBtn").textContent = `Luz: ${LIGHTS[state.lightIdx][0]}`; };
+    document.getElementById("readBtn").onclick = () => { const cur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--read-scale")) || 1; document.documentElement.style.setProperty("--read-scale", cur > 1.05 ? "1" : "1.16"); };
+    document.getElementById("theaterBtn").onclick = () => document.body.classList.toggle("theater-mode");
+    document.getElementById("postalBtn").onclick = () => document.body.classList.toggle("postal-mode");
+
+    document.getElementById("picker").onchange = async (e) => {
+      const files = [...(e.target.files || [])]; stripMode.clear();
+      for (let i = 0; i < files.length; i++) { const f = files[i]; const key = f.name.toLowerCase().replace(/\.(png|jpe?g|webp)$/i, ""); const dataUrl = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); }); assets.set(key, dataUrl); setProgress(((i+1)/files.length)*100); }
+      await saveDB(); setTimeout(() => setProgress(0), 700); render();
+    };
+    document.getElementById("jsonPicker").onchange = async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try { const d = JSON.parse(await f.text()); if (d.vault) for (const [k,v] of Object.entries(d.vault)) state.vault[k] = [...(v||[]), ...(state.vault[k]||[])].slice(0,3); if (d.hugByAvatar) for (const [k,v] of Object.entries(d.hugByAvatar)) state.hugByAvatar[k] = (state.hugByAvatar[k]||0) + v; if (d.goals) Object.assign(state.goals, d.goals); if (Array.isArray(d.starsTotal)) state.starsTotal = [...new Set([...state.starsTotal, ...d.starsTotal])]; save(); render(); } catch (_) {}
+    };
+    document.getElementById("packBtn").onclick = () => {
+      setProgress(45);
+      const embedded = JSON.stringify(Object.fromEntries(assets.entries()));
+      const src = document.documentElement.outerHTML.replace("const EMBEDDED_ASSETS = {};", `const EMBEDDED_ASSETS = ${embedded};`);
+      const blob = new Blob([src], { type:"text/html;charset=utf-8" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "Ramos-Lopez-Navidad-2026-v9-1.html"; a.click();
+      setProgress(100); setTimeout(() => setProgress(0), 800);
+    };
+
+    function spawnOrganicSpark(targetEl){
+      if (!targetEl) return;
+      const aura = document.createElement("div"); aura.className = "spark-aura"; targetEl.appendChild(aura);
+      [-38, -14, 14, 38].forEach((dx, i) => {
+        const m = document.createElement("div"); m.className = "spark-mote"; m.textContent = i % 2 === 0 ? "✦" : "✧";
+        m.style.setProperty("--dx", `${dx}px`); m.style.animationDelay = `${i * 0.08}s`;
+        targetEl.appendChild(m); setTimeout(() => m.remove(), 1200);
+      });
+      setTimeout(() => aura.remove(), 1200);
+    }
+
+    function collectStar(roomId){
+      const isDaily = DAILY_STARS.includes(roomId);
+      const dayArr = state.starsDaily[todayKey] || [];
+      let added = false;
+      if (!state.starsTotal.includes(roomId)) { state.starsTotal.push(roomId); added = true; }
+      if (isDaily && !dayArr.includes(roomId)) { dayArr.push(roomId); state.starsDaily[todayKey] = dayArr; added = true; }
+      if (added) {
+        save(); playFanfare();
+        document.getElementById("msg").textContent = isDaily
+          ? `¡Recogiste una estrella del día! (${dayArr.length}/5 hoy · ${state.starsTotal.length}/23 en la constelación)`
+          : `¡Sumaste una estrella de constelación aquí! (${state.starsTotal.length}/23 en el pueblo)`;
+      } else { document.getElementById("msg").textContent = "Ya habías recogido la estrella de este rincón."; }
+      render();
+    }
+
+    document.getElementById("hugBtn").onclick = () => requireSignerPin(() => {
+      const av = getAvatar(state.selectedAvatar);
+      state.hugs += 1; state.hugByAvatar[av.id] = (state.hugByAvatar[av.id] || 0) + 1; save();
+      playLeitmotiv(av.leitmotiv); spawnOrganicSpark(document.querySelector(`.av[data-id="${av.id}"]`));
+      document.getElementById("msg").textContent = `Abrazo de ${state.fromName} para ${av.name}: «${av.quote}»`; render();
+    });
+    document.getElementById("hereBtn").onclick = () => requireSignerPin(() => {
+      playTone(659.25,0.3,"sine",0.035,0);
+      document.getElementById("msg").textContent = `${state.fromName} manda decir: "Estoy aquí con ustedes, aunque el día pese."`;
+    });
+    document.getElementById("sparkBtn").onclick = () => {
+      const av = getAvatar(state.selectedAvatar); playTone(1046.5,0.35,"sine",0.035,0);
+      spawnOrganicSpark(document.querySelector(`.av[data-id="${av.id}"]`));
+      document.getElementById("msg").textContent = `Una chispa dorada acompaña hoy a ${av.name}.`;
+      explain(`Mandaste una chispa suave para ${av.name}.`);
+    };
+    document.getElementById("goalDoneBtn").onclick = () => requireSignerPin(() => {
+      const av = getAvatar(state.selectedAvatar);
+      const txt = document.getElementById("goalInp").value.trim() || av.goal;
+      const cur = state.goals[av.id] || { count:0, text:txt };
+      state.goals[av.id] = { count: cur.count + 1, text: txt }; save(); playWishMelody(txt);
+      document.getElementById("msg").textContent = `Propósito celebrado para ${av.name}: ${txt}`; render();
+    });
+    document.getElementById("starBtn").onclick = () => {
+      if (STAR_SPOTS[state.room]) { collectStar(state.room); return; }
+      const dayArr = state.starsDaily[todayKey] || [];
+      const remDaily = DAILY_STARS.filter(id => !dayArr.includes(id));
+      const targetId = remDaily[0] || ROOMS.map(r=>r[0]).find(id => !state.starsTotal.includes(id));
+      if (!targetId) { document.getElementById("msg").textContent = "¡Ya encendieron las 23 estrellas de todo el pueblo!"; return; }
+      const rName = ROOMS.find(r=>r[0]===targetId)?.[1] || targetId;
+      document.getElementById("msg").textContent = `Pista: busca en ${rName}, ${STAR_SPOTS[targetId].hint}.`;
+      explain(`Abre el Mapa y entra a ${rName} para tocar su estrella.`);
+    };
+    document.getElementById("chickenBtn").onclick = () => { state.aishaMood = Math.min(100,state.aishaMood+10); save(); document.getElementById("msg").textContent = "Aisha disfruta su pollito de Nochebuena."; render(); };
+    document.getElementById("tacoBtn").onclick = () => { state.aishaMood = Math.min(100,state.aishaMood+8); save(); document.getElementById("msg").textContent = "Aisha mueve la cola con su taquito."; render(); };
+    document.getElementById("brushBtn").onclick = () => { state.aishaMood = Math.min(100,state.aishaMood+6); save(); document.getElementById("msg").textContent = "Cepillado suave para el abrigo de Aisha."; render(); };
+    document.getElementById("napBtn").onclick = () => { state.aishaMood = Math.min(100,state.aishaMood+5); save(); document.getElementById("msg").textContent = "Aisha descansa junto al árbol."; render(); };
+
+    document.getElementById("saveNoteBtn").onclick = () => requireSignerPin(() => {
+      const txt = document.getElementById("noteInp").value.trim(); if (!txt) return;
+      const arr = state.vault[state.room] || [];
+      arr.unshift({ from:state.fromName, text:txt, capsule2027:document.getElementById("capsInp").checked });
+      state.vault[state.room] = arr.slice(0,3); save(); playWishMelody(txt);
+      document.getElementById("noteInp").value = "";
+      document.getElementById("msg").textContent = `Quedó guardado el deseo de ${state.fromName} con su melodía.`; renderMap();
+    });
+
+    document.getElementById("mapBtn").onclick = () => { state.mapPick = state.room; renderMap(); document.getElementById("mapModal").classList.add("open"); };
+    document.getElementById("lblBtn").onclick = () => { document.body.classList.toggle("show-labels"); renderMap(); };
+    document.getElementById("calBtn").onclick = () => { if (!hostUnlocked) return; state.calibrate = !state.calibrate; document.getElementById("calBtn").textContent = state.calibrate ? "Listo acomodo" : "Acomodar puntos"; };
+    document.getElementById("contrastBtn").onclick = () => { const cur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--box-alpha")) || .97; document.documentElement.style.setProperty("--box-alpha", cur < .99 ? "1" : ".86"); };
+    document.getElementById("mapBox").onclick = (e) => { if (!hostUnlocked || !state.calibrate || e.target.closest(".pin")) return; const rect = e.currentTarget.getBoundingClientRect(); state.pinsCustom[state.mapPick] = { x:Math.round(((e.clientX-rect.left)/rect.width)*100), y:Math.round(((e.clientY-rect.top)/rect.height)*100) }; save(); renderMap(); };
+    document.getElementById("enterRoomBtn").onclick = () => { closeModal("mapModal"); goRoom(state.mapPick); };
+
+    document.getElementById("cardBtn").onclick = () => {
+      document.getElementById("missingBox").style.display = "none";
+      document.getElementById("goalsBoard").innerHTML = AVATARS.map(av => { const g = state.goals[av.id] || { count:0, text:av.goal }; return `<div class="box"><div><strong>${av.name}</strong> · ${g.count} pasos<div style="font-size:12px">${g.text}</div></div><span>❤️${state.hugByAvatar[av.id]||0}</span></div>`; }).join("");
+      const items = Object.entries(state.vault).flatMap(([k,arr]) => { const rName = ROOMS.find(r=>r[0]===k)?.[1] || k; return (arr||[]).map(n => `<div style="margin-bottom:6px"><strong>${rName}</strong> · ${n.from}: «${n.text}» <button type="button" onclick="playWishMelody(${JSON.stringify(n.text)})">▶ Escuchar</button></div>`); });
+      document.getElementById("notesList").innerHTML = items.length ? items.join("") : "Todavía no hay deseos aquí.";
+      document.getElementById("cardModal").classList.add("open");
+    };
+    document.getElementById("playAllBtn").onclick = () => { const texts = Object.values(state.vault).flat().map(n => n.text); texts.forEach((t,i) => setTimeout(() => playWishMelody(t), i*1100)); };
+    document.getElementById("expLetterBtn").onclick = () => { const lines = ["# Carta de la familia Ramos López", "", ...AVATARS.map(av => `- **${av.name}**: ${state.goals[av.id]?.text||av.goal} (${state.goals[av.id]?.count||0} pasos · ${state.hugByAvatar[av.id]||0} abrazos)`)]; const b = new Blob([lines.join("\n")],{type:"text/markdown;charset=utf-8"}); const a = document.createElement("a"); a.href=URL.createObjectURL(b); a.download="Carta-Ramos-Lopez-2026.md"; a.click(); };
+    document.getElementById("expJsonBtn").onclick = () => { const b = new Blob([JSON.stringify(state,null,2)],{type:"application/json"}); const a = document.createElement("a"); a.href=URL.createObjectURL(b); a.download="Recuerdos-Ramos-Lopez.json"; a.click(); };
+    document.getElementById("checkMissingBtn").onclick = () => { const mr = ROOMS.filter(r=>!assets.has(r[2])).length; const ma = AVATARS.filter(a=>!assets.has(a.base)).length; const box = document.getElementById("missingBox"); box.style.display="block"; box.innerHTML=`Faltan ${mr} escenarios y ${ma} retratos por cargar.`; };
+
+    function renderMap(){
+      const mapImg = document.getElementById("mapImg"); mapImg.onerror = () => { mapImg.src = fallbackSvg("Mapa del pueblo"); }; mapImg.src = resolveImg("rlfam_map_pueblo_v1","rooms");
+      const picked = ROOMS.find(r=>r[0]===state.mapPick) || ROOMS[0];
+      const prev = document.getElementById("mapPreviewImg"); prev.onerror = () => { prev.src = fallbackSvg(picked[1]); }; prev.src = resolveImg(picked[2],"rooms");
+      document.getElementById("mapInfo").innerHTML = `<div><strong>${picked[5]} ${picked[1]}</strong><div style="font-size:12.5px;margin-top:3px">${picked[7]}</div></div>`;
+      const dayArr = state.starsDaily[todayKey] || [];
+      document.getElementById("pins").innerHTML = ROOMS.map(r => {
+        const pt = getRoomCoords(r); const isDaily = DAILY_STARS.includes(r[0]);
+        const hasConst = state.starsTotal.includes(r[0]) || (state.vault[r[0]]||[]).length > 0;
+        const doneDaily = dayArr.includes(r[0]);
+        return `<button type="button" class="pin ${isDaily && !doneDaily ? 'star-daily' : ''} ${hasConst ? 'lit' : ''} ${r[0]===state.mapPick ? 'active' : ''}" style="left:${pt.x}%;top:${pt.y}%" onclick="event.stopPropagation();state.mapPick='${r[0]}';renderMap()"><span>${r[5]}</span><span class="pin-lbl">${r[1]}</span></button>`;
+      }).join("");
+    }
+
+    function selectAvatar(id){
+      const av = getAvatar(id); state.selectedAvatar = av.id; save();
+      playLeitmotiv(av.leitmotiv);
+      document.getElementById("goalInp").value = state.goals[av.id]?.text || "";
+      document.getElementById("msg").textContent = `${av.name}: «${av.quote}»`;
+      document.querySelectorAll("#floorZone .av").forEach(el => el.classList.toggle("selected", el.dataset.id === av.id));
+      renderRosterRail();
+    }
+
+    function renderRosterRail(){
+      const rail = document.getElementById("rosterRail");
+      rail.innerHTML = AVATARS.map(av => {
+        const here = isAvatarInRoom(av, state.room); const sel = av.id === state.selectedAvatar;
+        return `<button type="button" class="orb-btn ${here?'here':''} ${sel?'selected':''}" title="Invocar o retirar a ${av.name}" onclick="event.stopPropagation();toggleInviteAvatar('${av.id}')"><span class="orb-dot"></span><span>${av.name}</span></button>`;
+      }).join("");
+    }
+
+    function renderSceneStar(){
+      document.querySelectorAll("main.stage .scene-star").forEach(el => el.remove());
+      const spot = STAR_SPOTS[state.room]; if (!spot) return;
+      const isDaily = DAILY_STARS.includes(state.room);
+      const dayArr = state.starsDaily[todayKey] || [];
+      const found = isDaily ? dayArr.includes(state.room) : state.starsTotal.includes(state.room);
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = `scene-star ${isDaily ? "" : "constellation"} ${found ? "found" : ""}`;
+      btn.style.left = `${spot.x}%`; btn.style.top = `${spot.y}%`;
+      btn.title = isDaily ? "Estrella del día" : "Estrella de constelación";
+      btn.textContent = isDaily ? "✦" : "✧";
+      btn.onclick = (e) => { e.stopPropagation(); collectStar(state.room); };
+      document.querySelector("main.stage").appendChild(btn);
+    }
+
+    function initWalkers(list){
+      list.forEach((av, i) => {
+        if (!walkers.has(av.id)) {
+          walkers.set(av.id, { x: 18 + ((i * 14) % 72), y: 62 + ((i * 7) % 24), vx: (i % 2 === 0 ? 1 : -1) * (4.2 + (i % 3) * 1.1), vy: (i % 3 === 0 ? -1 : 1) * 1.1, frame: i % 3, tick: 0 });
+        }
+      });
+    }
+
+    function render(){
+      const room = ROOMS.find(r=>r[0]===state.room) || ROOMS[0];
+      document.documentElement.style.setProperty("--frame-color", room[6] || "#d4a238");
+      roomSel.value = room[0]; updateSignerBadge();
+      const anyGatheredOrInvited = state.gatherHere || Object.values(state.invited).includes(room[0]);
+      document.getElementById("gatherBtn").textContent = anyGatheredOrInvited ? "Nos vemos" : "Reunir a todos";
+      document.body.classList.toggle("no-motion", !state.walkEnabled);
+      document.getElementById("walkBtn").textContent = `Paseo: ${state.walkEnabled?"Sí":"No"}`;
+      const img = document.getElementById("roomImg"); img.onerror = () => { img.src = fallbackSvg(room[1]); }; img.src = resolveImg(room[2],"rooms");
+      document.getElementById("chronicleText").textContent = room[7];
+      const dayFound = (state.starsDaily[todayKey] || []).length;
+      document.getElementById("roomPill").textContent = `${room[5]} ${room[1]}`;
+      document.getElementById("streakPill").textContent = `Visitas: ${state.streak}d`;
+      document.getElementById("hugPill").textContent = `Abrazos: ${state.hugs}`;
+      document.getElementById("starPill").textContent = `Hoy: ${dayFound}/5 · Total: ${state.starsTotal.length}/23`;
+      document.getElementById("missionPill").textContent = `Brindis: ${missionCount()}/3`;
+      document.getElementById("aishaPill").textContent = `Aisha: 💛${state.aishaMood}`;
+      renderSceneStar(); renderRosterRail();
+      const list = AVATARS.filter(av => isAvatarInRoom(av, room[0]));
+      initWalkers(list);
+      const floor = document.getElementById("floorZone");
+      floor.innerHTML = list.map((av) => {
+        const w = walkers.get(av.id); const src = resolveImg(av.base,"avatars");
+        const isSolo = stripMode.get(av.base) === false; const posPct = w.frame * 50;
+        const zDepth = av.id === state.selectedAvatar ? 15 : Math.round(4 + (w.y / 10));
+        return `
+          <div class="av ${av.id===state.selectedAvatar?'selected':''} ${w.vx<0?'flip':''}"
+               data-id="${av.id}" data-base="${av.base}"
+               style="left:${w.x}%;top:${w.y}%;transform:translate(-50%,-78%)${av.id===state.selectedAvatar?' scale(1.04)':''};z-index:${zDepth}"
+               onclick="event.stopPropagation();selectAvatar('${av.id}')">
+            <div class="av-body">
+              <div class="av-frame ${av.isPet?'small':''} ${isSolo?'solo-mode':''}">
+                <div class="av-sprite" style="background-image:url('${src.replace(/'/g,"%27")}');background-position:${posPct}% 0%"></div>
+                <img class="av-solo" src="${src}" alt="${av.name}" onerror="this.src=fallbackSvg('${av.name}')" />
+                <img src="${src}" alt="" style="display:none" onload="const solo=this.naturalHeight>=this.naturalWidth*0.95;stripMode.set('${av.base}',!solo);const f=this.parentElement;f.classList.toggle('solo-mode',solo);" />
+              </div>
+            </div>
+            <div class="av-shadow"></div>
+            <div class="av-tag">${av.home===room[0]?'🏠 ':''}${av.name} · ❤️${state.hugByAvatar[av.id]||0}</div>
+          </div>`;
+      }).join("");
+    }
+
+    setInterval(() => {
+      if (!state.walkEnabled || document.body.classList.contains("postal-mode")) return;
+      const snowOn = document.getElementById("snowLayer").classList.contains("on");
+      const speed = snowOn ? 0.65 : 1.15;
+      document.querySelectorAll("#floorZone .av").forEach(el => {
+        const id = el.dataset.id; const w = walkers.get(id); if (!w) return;
+        if (id !== state.selectedAvatar) {
+          w.x += Math.sign(w.vx || 1) * speed; w.y += (w.vy || 0) * (speed * 0.28);
+          if (w.x <= 18) { w.x = 18; w.vx = Math.abs(w.vx || 1); }
+          if (w.x >= 93) { w.x = 93; w.vx = -Math.abs(w.vx || 1); }
+          if (w.y <= 54) { w.y = 54; w.vy = Math.abs(w.vy || 1); }
+          if (w.y >= 86) { w.y = 86; w.vy = -Math.abs(w.vy || 1); }
+          if (Math.random() < 0.015) w.vy = (Math.random() - 0.5) * 1.4;
+          w.tick = (w.tick + 1) % 2; if (w.tick === 0) w.frame = (w.frame + 1) % 3;
+        }
+        el.style.left = `${w.x}%`; el.style.top = `${w.y}%`;
+        el.style.zIndex = id === state.selectedAvatar ? 15 : Math.round(4 + (w.y / 10));
+        el.classList.toggle("flip", (w.vx || 1) < 0);
+        const frame = el.querySelector(".av-frame"); const sp = frame?.querySelector(".av-sprite");
+        if (frame && !frame.classList.contains("solo-mode") && sp) sp.style.backgroundPosition = `${w.frame * 50}% 0%`;
+      });
+    }, 140);
+
+    loadDB().then(render);
+  </script>
+</body>
+</html>
